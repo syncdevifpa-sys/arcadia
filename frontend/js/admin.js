@@ -16,6 +16,125 @@
         return;
     }
     $('adminLogout').addEventListener('click', () => A.auth.logout());
+    const driveControls = document.createElement('div');
+    driveControls.className = 'ar-inline-actions';
+    const driveButton = document.createElement('button');
+    driveButton.type = 'button';
+    driveButton.className = 'ar-btn ar-btn--secondary ar-btn--sm';
+    driveButton.textContent = 'Conectar Google Drive';
+    const drivePreview = location.hostname.endsWith('-sync-dev1.vercel.app') && location.hostname.includes('test-google-drive');
+    if (drivePreview || location.hostname === 'portalarcadia.vercel.app') {
+        driveControls.append(driveButton);
+        const testButton = document.createElement('button');
+        testButton.type = 'button';
+        testButton.className = driveButton.className;
+        testButton.textContent = 'Testar Google Drive';
+        if (drivePreview) driveButton.after(testButton);
+        testButton.addEventListener('click', async () => {
+            testButton.disabled = true;
+            status.textContent = 'Testando envio e download no Drive…';
+            try {
+                const response = await fetch('/api/google-drive/test', {
+                    method: 'POST', headers: { Authorization: 'Bearer ' + A.token.get() }
+                });
+                const result = await response.json();
+                if (!response.ok) throw Error(result.error);
+                status.textContent = result.message;
+            } catch (error) {
+                status.textContent = error.message || 'Não foi possível testar o Drive.';
+            } finally {
+                testButton.disabled = false;
+            }
+        });
+        const migrateButton = document.createElement('button');
+        migrateButton.type = 'button';
+        migrateButton.className = driveButton.className;
+        migrateButton.textContent = 'Copiar documento antigo ao Drive';
+        (drivePreview ? testButton : driveButton).after(migrateButton);
+        migrateButton.addEventListener('click', async () => {
+            migrateButton.disabled = true;
+            status.textContent = 'Copiando e conferindo um documento…';
+            try {
+                const response = await fetch('/api/google-drive/migrate-next', {
+                    method: 'POST', headers: { Authorization: 'Bearer ' + A.token.get() }
+                });
+                const result = await response.json();
+                if (!response.ok) throw Error(result.error);
+                status.textContent = result.migrated
+                    ? 'Um documento foi copiado e conferido. O original continua no Neon.'
+                    : result.pending
+                        ? 'Há documentos em processamento. Tente novamente em instantes.'
+                        : 'Todos os documentos elegíveis já estão no Drive.';
+                void refreshLibrary();
+            } catch (error) {
+                status.textContent = error.message || 'Não foi possível copiar o documento.';
+            } finally {
+                migrateButton.disabled = false;
+            }
+        });
+        const outcome = new URLSearchParams(location.search).get('drive');
+        if (outcome) {
+            const message = document.createElement('p');
+            message.setAttribute('role', 'status');
+            message.textContent = outcome === 'connected'
+                ? 'Conta dedicada do Google Drive autorizada.'
+                : ({
+                      session: 'A tentativa de conexão expirou ou perdeu a sessão. Inicie novamente nesta mesma aba.',
+                      consent: 'O Google não concluiu o consentimento. Inicie novamente e conceda acesso ao Drive.',
+                      token: 'O Google recusou a troca da autorização. Confira o segredo do cliente Arcadia Web e a URI de retorno.',
+                      profile: 'O Arcádia não conseguiu consultar a identidade da conta no Google.',
+                      account: 'Use a conta de contato do Arcádia e conceda acesso ao Drive quando solicitado.',
+                      save: 'A conta foi autorizada, mas o Arcádia não conseguiu salvar a conexão no Neon de teste.'
+                  })[outcome] || 'Não foi possível autorizar o Drive.';
+            document.querySelector('main').prepend(message);
+        }
+        driveButton.addEventListener('click', async () => {
+            driveButton.disabled = true;
+            try {
+                const response = await fetch('/api/google-drive/authorize', {
+                    method: 'POST', headers: { Authorization: 'Bearer ' + A.token.get() }
+                });
+                const data = await response.json();
+                if (!response.ok) throw Error(data.error);
+                location.assign(data.url);
+            } catch (error) {
+                status.textContent = error.message || 'Não foi possível iniciar a conexão do Drive.';
+                driveButton.disabled = false;
+            }
+        });
+    }
+    const library = document.createElement('section');
+    library.hidden = true;
+    const libraryHeading = document.createElement('h3');
+    libraryHeading.textContent = 'Arquivos da biblioteca';
+    const libraryList = document.createElement('ul');
+    library.append(libraryHeading, driveControls, libraryList);
+    status.after(library);
+
+    async function refreshLibrary() {
+        library.hidden = select.value !== 'documents';
+        if (library.hidden) return;
+        libraryList.textContent = 'Carregando arquivos…';
+        try {
+            const response = await fetch('/api/google-drive/documents', {
+                headers: { Authorization: 'Bearer ' + A.token.get() }
+            });
+            if (!response.ok) throw Error();
+            const { items } = await response.json();
+            libraryList.replaceChildren(...items.map(item => {
+                const row = document.createElement('li');
+                row.textContent = [item.titulo, item.nome_arquivo, item.visibilidade, item.armazenamento]
+                    .filter(Boolean).join(' · ');
+                return row;
+            }));
+            if (!items.length) libraryList.textContent = 'Nenhum arquivo na biblioteca.';
+        } catch {
+            libraryList.textContent = 'Não foi possível carregar a biblioteca.';
+        }
+    }
+    select.addEventListener('change', refreshLibrary);
+    void refreshLibrary();
+
     const labels = {
         id_usuario: 'ID',
         id_externo: 'ID',
