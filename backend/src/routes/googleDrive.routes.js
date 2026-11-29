@@ -169,8 +169,10 @@ router.post('/migrate-next', authenticateToken, authorizeAdmin, async (_req, res
     let connection;
     let fileId;
     let committing = false;
+    let stage = 'configuração do Drive';
     try {
         config();
+        stage = 'leitura no Neon';
         connection = await db.getConnection();
         await connection.beginTransaction();
         const [[item]] = await connection.execute(
@@ -185,11 +187,15 @@ router.post('/migrate-next', authenticateToken, authorizeAdmin, async (_req, res
             await connection.commit();
             return res.json({ migrated: false, pending: Number(pending.total) });
         }
+        stage = 'validação do arquivo original';
         if (!Buffer.isBuffer(item.conteudo) || item.conteudo.length !== Number(item.tamanho) ||
             !/^[a-z0-9.+-]+\/[a-z0-9.+-]+$/i.test(item.mime || '')) throw Error('Metadados inválidos.');
+        stage = 'envio e verificação de privacidade no Drive';
         fileId = await storage.upload(item.conteudo, item.mime, storage.publicationFilename(item.titulo, item.nome_arquivo));
+        stage = 'download e comparação da cópia';
         const download = await storage.download(fileId);
         if (!download.equals(item.conteudo)) throw Error('O conteúdo baixado diverge do original.');
+        stage = 'gravação da referência no Neon';
         await connection.execute(
             'UPDATE documento_itens SET drive_file_id = ?, atualizado_em = atualizado_em WHERE id_item = ?',
             [fileId, item.id_item]
@@ -197,10 +203,20 @@ router.post('/migrate-next', authenticateToken, authorizeAdmin, async (_req, res
         committing = true;
         await connection.commit();
         res.json({ migrated: true });
-    } catch {
+    } catch (error) {
         if (connection) await connection.rollback().catch(() => {});
         if (fileId && !committing) await storage.trash(fileId).catch(() => {});
-        res.status(502).json({ error: 'Não foi possível confirmar a cópia. O arquivo original continua no Neon.' });
+        const actionable = [
+            'Há mais de uma pasta Publicações do Arcadia acessível.',
+            'A pasta de publicações precisa ser privada.',
+            'O arquivo do Drive não está privado.',
+            'Conta do Drive não autorizada.',
+            'Não foi possível renovar a autorização do Drive.'
+        ].find(message => message === error.message);
+        console.warn('Drive: cópia falhou na etapa de ' + stage);
+        res.status(502).json({
+            error: (actionable || 'Falha na etapa de ' + stage + '.') + ' O arquivo original continua no Neon.'
+        });
     } finally {
         if (connection) connection.release();
     }
