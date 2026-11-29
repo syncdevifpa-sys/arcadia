@@ -57,6 +57,23 @@ async function connect() {
     };
 }
 
+function publicationsEditor() {
+    return process.env.VERCEL_ENV === 'production' ? 'syncdevifpa@gmail.com' : null;
+}
+
+async function checkPermissions(request, id, errorMessage) {
+    const result = await (await request('drive/v3/files/' + encodeURIComponent(id) +
+        '/permissions?fields=nextPageToken,permissions(role,type,emailAddress)')).json();
+    const editor = publicationsEditor();
+    const allowedEditor = permission => Boolean(editor) && permission.type === 'user' &&
+        permission.role === 'writer' && permission.emailAddress?.toLowerCase() === editor;
+    if (result.nextPageToken || !result.permissions?.some(p => p.type === 'user' && p.role === 'owner') ||
+        result.permissions.some(p => !(p.type === 'user' && p.role === 'owner') && !allowedEditor(p))) {
+        throw Error(errorMessage);
+    }
+    return result.permissions.some(allowedEditor);
+}
+
 async function publicationsFolder(request) {
     const name = 'Publicações do Arcadia';
     const mimeType = 'application/vnd.google-apps.folder';
@@ -71,11 +88,17 @@ async function publicationsFolder(request) {
         body: JSON.stringify({ name, mimeType })
     })).json();
     if (!folder.id) throw Error('O Drive não retornou a pasta de publicações.');
-    const permissions = await (await request('drive/v3/files/' + encodeURIComponent(folder.id) +
-        '/permissions?fields=nextPageToken,permissions(role)')).json();
-    if (permissions.nextPageToken || !permissions.permissions?.length ||
-        permissions.permissions.some(permission => permission.role !== 'owner'))
-        throw Error('A pasta de publicações precisa ser privada.');
+    const folderError = 'A pasta de publicações tem uma permissão fora da lista autorizada.';
+    const hasEditor = await checkPermissions(request, folder.id, folderError);
+    const editor = publicationsEditor();
+    if (editor && !hasEditor) {
+        await request('drive/v3/files/' + encodeURIComponent(folder.id) +
+            '/permissions?sendNotificationEmail=false', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'user', role: 'writer', emailAddress: editor })
+        });
+        if (!await checkPermissions(request, folder.id, folderError)) throw Error(folderError);
+    }
     return folder.id;
 }
 
@@ -99,11 +122,7 @@ async function upload(content, mime, filename) {
     })).json();
     if (!remote.id) throw Error('O Drive não retornou o identificador do arquivo.');
     try {
-        const permissions = await (await request('drive/v3/files/' + encodeURIComponent(remote.id) +
-            '/permissions?fields=nextPageToken,permissions(role)')).json();
-        if (permissions.nextPageToken || !permissions.permissions?.length ||
-            permissions.permissions.some(permission => permission.role !== 'owner'))
-            throw Error('O arquivo do Drive não está privado.');
+        await checkPermissions(request, remote.id, 'O arquivo do Drive tem uma permissão fora da lista autorizada.');
         return remote.id;
     } catch (error) {
         await trash(remote.id, request).catch(() => console.warn('Drive: falha ao limpar upload de teste.'));

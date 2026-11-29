@@ -208,8 +208,8 @@ router.post('/migrate-next', authenticateToken, authorizeAdmin, async (_req, res
         if (fileId && !committing) await storage.trash(fileId).catch(() => {});
         const actionable = [
             'Há mais de uma pasta Publicações do Arcadia acessível.',
-            'A pasta de publicações precisa ser privada.',
-            'O arquivo do Drive não está privado.',
+            'A pasta de publicações tem uma permissão fora da lista autorizada.',
+            'O arquivo do Drive tem uma permissão fora da lista autorizada.',
             'Conta do Drive não autorizada.',
             'Não foi possível renovar a autorização do Drive.'
         ].find(message => message === error.message);
