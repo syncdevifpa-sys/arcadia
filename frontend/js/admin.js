@@ -46,38 +46,6 @@
                 testButton.disabled = false;
             }
         });
-        const migrateButton = document.createElement('button');
-        migrateButton.type = 'button';
-        migrateButton.className = driveButton.className;
-        migrateButton.textContent = 'Copiar documentos antigos ao Drive';
-        (drivePreview ? testButton : driveButton).after(migrateButton);
-        migrateButton.addEventListener('click', async () => {
-            migrateButton.disabled = true;
-            let copied = 0;
-            status.textContent = 'Copiando e conferindo os documentos…';
-            try {
-                for (;;) {
-                    const response = await fetch('/api/google-drive/migrate-next', {
-                        method: 'POST', headers: { Authorization: 'Bearer ' + A.token.get() }
-                    });
-                    const result = await response.json();
-                    if (!response.ok) throw Error(result.error);
-                    if (!result.migrated) {
-                        status.textContent = result.pending
-                            ? 'Há documentos em processamento. Tente novamente em instantes.'
-                            : copied + ' documento(s) copiado(s) e conferido(s). Todos os elegíveis estão no Drive.';
-                        break;
-                    }
-                    copied += 1;
-                    status.textContent = copied + ' documento(s) conferido(s). Continuando…';
-                }
-                void refreshLibrary();
-            } catch (error) {
-                status.textContent = error.message || 'Não foi possível copiar o documento.';
-            } finally {
-                migrateButton.disabled = false;
-            }
-        });
         const outcome = new URLSearchParams(location.search).get('drive');
         if (outcome) {
             const message = document.createElement('p');
@@ -129,8 +97,31 @@
             const { items } = await response.json();
             libraryList.replaceChildren(...items.map(item => {
                 const row = document.createElement('li');
-                row.textContent = [item.titulo, item.nome_arquivo, item.visibilidade, item.armazenamento]
-                    .filter(Boolean).join(' · ');
+                const title = document.createElement(item.visibilidade === 'publico' ? 'a' : 'strong');
+                title.textContent = item.titulo;
+                if (title.tagName === 'A') {
+                    title.href = '/documents.html?' + new URLSearchParams({
+                        busca: item.titulo, material: item.id_item
+                    });
+                }
+                const meta = [item.nome_arquivo, item.visibilidade, item.armazenamento].filter(Boolean).join(' · ');
+                const remove = button('Excluir documento', async () => {
+                    if (!await A.confirmAction({
+                        title: 'Excluir documento?',
+                        message: 'O documento será removido da biblioteca e das publicações.',
+                        confirmLabel: 'Excluir documento'
+                    })) return;
+                    remove.disabled = true;
+                    try {
+                        await A.api.expect(A.api.del('/api/document-library/items/' + item.id_item));
+                        await refreshLibrary();
+                        status.textContent = 'Documento excluído.';
+                    } catch (error) {
+                        status.textContent = error.message;
+                        remove.disabled = false;
+                    }
+                }, false, true);
+                row.append(title, document.createTextNode(meta ? ' · ' + meta + ' ' : ' '), remove);
                 return row;
             }));
             if (!items.length) libraryList.textContent = 'Nenhum arquivo na biblioteca.';

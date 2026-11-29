@@ -165,7 +165,7 @@ router.post('/test', authenticateToken, authorizeAdmin, async (req, res) => {
 
 /* Copia um documento por vez, sem remover o original no Neon. */
 router.post('/migrate-next', authenticateToken, authorizeAdmin, async (_req, res) => {
-    if (!storage.enabled()) return res.sendStatus(404);
+    if (process.env.VERCEL_ENV !== 'preview' || !storage.enabled()) return res.sendStatus(404);
     let connection;
     let fileId;
     let committing = false;

@@ -527,6 +527,7 @@
                     actions.append(button('Solicitar publicação', () => submitForReview(item)));
             }
             if (mode === 'public' && institutional) {
+                if (ownIds.has(item.id_item) || A.auth.getSessao().is_admin) actions.append(remove);
                 const saved =
                     ownIds.has(item.id_item) ||
                     data.items.some((i) => i.reference && i.id_item === item.id_item);
@@ -1005,7 +1006,7 @@
                 title: item.reference ? 'Remover documento salvo?' : 'Excluir documento?',
                 message: item.reference
                     ? 'A referência será removida da sua biblioteca. O material de origem não será excluído.'
-                    : `Excluir “${item.titulo}” da sua biblioteca? O arquivo guardado será removido definitivamente. Um link excluído não remove o documento no site de origem.`,
+                    : `Excluir “${item.titulo}” do portal? O arquivo será removido da biblioteca. Se for um link, o material no site de origem continua disponível.`,
                 confirmLabel: 'Excluir documento'
             }))
         )

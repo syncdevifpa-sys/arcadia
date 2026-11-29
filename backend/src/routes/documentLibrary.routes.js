@@ -189,7 +189,7 @@ router.put(
 router.delete(
     '/items/:id',
     action(async (q, s) => {
-        await library.remove(q.user.id_usuario, q.params.id);
+        await library.remove(q.user.id_usuario, q.params.id, { admin: q.user.is_admin === true });
         s.json({ message: 'Documento excluído.' });
     })
 );

@@ -131,7 +131,7 @@ function createLibrary(database = db) {
             return false;
         }
     }
-    async function transaction(owner, action) {
+    async function transaction(owner, action, allowInactive = false) {
         const connection = await database.getConnection();
         try {
             await connection.beginTransaction();
@@ -139,7 +139,7 @@ function createLibrary(database = db) {
                 'SELECT id_usuario, tipo_usuario, is_admin, situacao FROM usuarios WHERE id_usuario = ? FOR UPDATE',
                 [owner]
             );
-            if (!users.length || users[0].situacao !== 'ativo') fail(403, 'Conta indisponível.');
+            if (!users.length || (!allowInactive && users[0].situacao !== 'ativo')) fail(403, 'Conta indisponível.');
             const result = await action(connection, users[0]);
             await connection.commit();
             return result;
@@ -336,7 +336,15 @@ function createLibrary(database = db) {
             );
         });
     }
-    async function remove(owner, key) {
+    async function remove(owner, key, { admin = false } = {}) {
+        if (admin) {
+            const [[record]] = await database.execute(
+                'SELECT id_usuario FROM documento_itens WHERE id_item = ?',
+                [id(key)]
+            );
+            if (!record) fail(404, 'Documento não encontrado.');
+            owner = record.id_usuario;
+        }
         const remoteId = await transaction(owner, async (c) => {
             await item(c, owner, key);
             let fileId = null;
@@ -351,7 +359,7 @@ function createLibrary(database = db) {
                 id(key), owner
             ]);
             return fileId;
-        });
+        }, admin);
         if (remoteId) await drive.trash(remoteId).catch(() => console.warn('Drive: arquivo excluído requer limpeza.'));
     }
 
