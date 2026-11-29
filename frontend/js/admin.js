@@ -49,22 +49,28 @@
         const migrateButton = document.createElement('button');
         migrateButton.type = 'button';
         migrateButton.className = driveButton.className;
-        migrateButton.textContent = 'Copiar documento antigo ao Drive';
+        migrateButton.textContent = 'Copiar documentos antigos ao Drive';
         (drivePreview ? testButton : driveButton).after(migrateButton);
         migrateButton.addEventListener('click', async () => {
             migrateButton.disabled = true;
-            status.textContent = 'Copiando e conferindo um documento…';
+            let copied = 0;
+            status.textContent = 'Copiando e conferindo os documentos…';
             try {
-                const response = await fetch('/api/google-drive/migrate-next', {
-                    method: 'POST', headers: { Authorization: 'Bearer ' + A.token.get() }
-                });
-                const result = await response.json();
-                if (!response.ok) throw Error(result.error);
-                status.textContent = result.migrated
-                    ? 'Um documento foi copiado e conferido. O original continua no Neon.'
-                    : result.pending
-                        ? 'Há documentos em processamento. Tente novamente em instantes.'
-                        : 'Todos os documentos elegíveis já estão no Drive.';
+                for (;;) {
+                    const response = await fetch('/api/google-drive/migrate-next', {
+                        method: 'POST', headers: { Authorization: 'Bearer ' + A.token.get() }
+                    });
+                    const result = await response.json();
+                    if (!response.ok) throw Error(result.error);
+                    if (!result.migrated) {
+                        status.textContent = result.pending
+                            ? 'Há documentos em processamento. Tente novamente em instantes.'
+                            : copied + ' documento(s) copiado(s) e conferido(s). Todos os elegíveis estão no Drive.';
+                        break;
+                    }
+                    copied += 1;
+                    status.textContent = copied + ' documento(s) conferido(s). Continuando…';
+                }
                 void refreshLibrary();
             } catch (error) {
                 status.textContent = error.message || 'Não foi possível copiar o documento.';

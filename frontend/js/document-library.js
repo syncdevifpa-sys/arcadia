@@ -789,7 +789,7 @@
         const linkWrap = view.field('Endereço do documento', link);
         const file = input('file');
         file.accept = '.pdf,.docx,.png,.jpg,.jpeg';
-        const fileWrap = view.field('Arquivo PDF, DOCX, PNG ou JPEG de até 4 MB', file);
+        const fileWrap = view.field('Arquivo PDF, DOCX, PNG ou JPEG de até 4,4 MB', file);
         const fileHelp = element(
             'span',
             'Até ' + size(data.limits?.user || 200 * 1024 * 1024) + ' por pessoa, dentro do espaço compartilhado do portal. PDF mostra a primeira página; DOCX tem prévia aproximada.',
@@ -841,8 +841,8 @@
             if (item) return api.expect(api.put(endpoint + '/items/' + item.id_item, body));
             if (kind.value === 'link') return api.expect(api.post(endpoint + '/links', body));
             const selected = file.files[0];
-            if (!selected || selected.size > 4 * 1024 * 1024)
-                throw Error('Envie um arquivo de até 4 MB.');
+            if (!selected || selected.size > 4400000)
+                throw Error('Envie um arquivo de até 4,4 MB.');
             const metadata = {
                 titulo: title.value,
                 descricao: details.value,

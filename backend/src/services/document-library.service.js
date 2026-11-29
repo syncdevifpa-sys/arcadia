@@ -2,7 +2,7 @@ const drive = require('./document-drive.service');
 const db = require('../config/database');
 const LIMITS = Object.freeze({
     description: 3000,
-    file: 4 * 1024 * 1024,
+    file: 4400000,
     user: 200 * 1024 * 1024,
     total: 200 * 1024 * 1024,
     items: 500,
@@ -44,7 +44,7 @@ function url(value) {
 }
 function fileInfo(buffer, filename) {
     if (!Buffer.isBuffer(buffer) || !buffer.length || buffer.length > LIMITS.file)
-        fail(413, 'Envie um arquivo de até 4 MB.');
+        fail(413, 'Envie um arquivo de até 4,4 MB.');
     const name = text(filename, 150, 'Nome do arquivo');
     if (/[\\/]/.test(name)) fail(400, 'Nome do arquivo inválido.');
     const ext = name.split('.').pop().toLowerCase();
@@ -268,7 +268,7 @@ function createLibrary(database = db) {
                             'O espaço de arquivos do portal está cheio. Entre em contato com a equipe.'
                         );
                 }
-                if (useDrive) remoteId = await drive.upload(buffer, info.mime, info.name);
+                if (useDrive) remoteId = await drive.upload(buffer, info.mime, drive.publicationFilename(title, info.name));
                 const [result] = await c.execute(
                     `INSERT INTO documento_itens (id_usuario, id_pasta, titulo, descricao, visibilidade, tipo, url, nome_arquivo, mime, tamanho, conteudo${useDrive ? ', drive_file_id' : ''}${hasAuthors ? ', autor_obra' : ''}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${useDrive ? ', ?' : ''}${hasAuthors ? ', ?' : ''})`,
                     [

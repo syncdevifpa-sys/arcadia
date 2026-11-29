@@ -79,6 +79,13 @@ async function publicationsFolder(request) {
     return folder.id;
 }
 
+function publicationFilename(title, originalName) {
+    const extension = String(originalName || '').match(/\.(pdf|docx|png|jpe?g)$/i)?.[0] || '';
+    const name = String(title || '').trim().replace(/[\/\\\u0000-\u001f\u007f]/gu, '-');
+    if (!name) return originalName;
+    return extension && !name.toLowerCase().endsWith(extension.toLowerCase()) ? name + extension : name;
+}
+
 async function upload(content, mime, filename) {
     const request = await connect();
     const boundary = 'arcadia-' + crypto.randomUUID();
@@ -118,4 +125,4 @@ async function trash(id, request) {
     });
 }
 
-module.exports = { config, enabled, upload, download, trash };
+module.exports = { config, enabled, upload, download, trash, publicationFilename };
