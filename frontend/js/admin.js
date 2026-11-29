@@ -82,21 +82,36 @@
     const libraryHeading = document.createElement('h3');
     libraryHeading.textContent = 'Arquivos da biblioteca';
     const libraryList = document.createElement('ul');
-    library.append(libraryHeading, driveControls, libraryList);
+    const libraryHeader = document.createElement('div');
+    libraryHeader.className = 'admin-library-header';
+    libraryHeader.append(libraryHeading, driveControls);
+    const libraryStatus = document.createElement('p');
+    libraryStatus.className = 'admin-library-status';
+    libraryStatus.setAttribute('role', 'status');
+    libraryList.className = 'admin-library-list';
+    library.append(libraryHeader, libraryStatus, libraryList);
     status.after(library);
 
     async function refreshLibrary() {
         library.hidden = select.value !== 'documents';
         if (library.hidden) return;
-        libraryList.textContent = 'Carregando arquivos…';
+        libraryStatus.textContent = 'Carregando arquivos…';
+        libraryList.replaceChildren();
         try {
             const response = await fetch('/api/google-drive/documents', {
                 headers: { Authorization: 'Bearer ' + A.token.get() }
             });
             if (!response.ok) throw Error();
             const { items } = await response.json();
+            libraryStatus.textContent = items.length
+                ? items.length + (items.length === 1 ? ' arquivo' : ' arquivos')
+                : 'Nenhum arquivo na biblioteca.';
+            const visibility = {
+                publico: 'Público', privado: 'Privado', campus: 'Campus', comunidade: 'Comunidade autenticada'
+            };
             libraryList.replaceChildren(...items.map(item => {
                 const row = document.createElement('li');
+                row.className = 'admin-library-item';
                 const title = document.createElement(item.visibilidade === 'publico' ? 'a' : 'strong');
                 title.textContent = item.titulo;
                 if (title.tagName === 'A') {
@@ -104,7 +119,35 @@
                         busca: item.titulo, material: item.id_item
                     });
                 }
-                const meta = [item.nome_arquivo, item.visibilidade, item.armazenamento].filter(Boolean).join(' · ');
+                const info = document.createElement('div');
+                info.className = 'admin-library-info';
+                const meta = document.createElement('div');
+                meta.className = 'admin-library-meta';
+                const format = item.nome_arquivo?.match(/\.([a-z0-9]+)$/i)?.[1]?.toUpperCase();
+                for (const label of [format, visibility[item.visibilidade], item.armazenamento].filter(Boolean)) {
+                    const badge = document.createElement('span');
+                    badge.textContent = label;
+                    meta.append(badge);
+                }
+                const details = document.createElement('dl');
+                details.className = 'admin-library-details';
+                const date = typeof item.criado_em === 'string' && item.criado_em.match(/^(\d{4})-(\d{2})-(\d{2})/);
+                for (const [label, value] of [
+                    ['Nome do arquivo', item.nome_arquivo],
+                    ['Autor da obra', item.autor_obra],
+                    ['Publicado por', item.publicador],
+                    ['Data de cadastro', date ? date[3] + '/' + date[2] + '/' + date[1] : null],
+                    ['ID', item.id_item]
+                ]) {
+                    const entry = document.createElement('div');
+                    const key = document.createElement('dt');
+                    const field = document.createElement('dd');
+                    key.textContent = label;
+                    field.textContent = value || 'Não informado';
+                    entry.append(key, field);
+                    details.append(entry);
+                }
+                info.append(title, meta, details);
                 const remove = button('Excluir documento', async () => {
                     if (!await A.confirmAction({
                         title: 'Excluir documento?',
@@ -121,12 +164,11 @@
                         remove.disabled = false;
                     }
                 }, false, true);
-                row.append(title, document.createTextNode(meta ? ' · ' + meta + ' ' : ' '), remove);
+                row.append(info, remove);
                 return row;
             }));
-            if (!items.length) libraryList.textContent = 'Nenhum arquivo na biblioteca.';
         } catch {
-            libraryList.textContent = 'Não foi possível carregar a biblioteca.';
+            libraryStatus.textContent = 'Não foi possível carregar a biblioteca.';
         }
     }
     select.addEventListener('change', refreshLibrary);
@@ -264,6 +306,9 @@
     async function load() {
         status.textContent = 'Carregando…';
         $('adminNew').hidden = people();
+        $('adminNew').textContent = select.value === 'documents' ? 'Criar solicitação' : 'Criar registro';
+        const records = $('adminRows').closest('.table-wrap');
+        records.hidden = false;
         try {
             rows = await request(endpoint(), 'GET');
             const meta = metadata(),
@@ -392,7 +437,11 @@
                 tr.append(actions);
                 $('adminRows').append(tr);
             });
-            status.textContent = rows.length ? '' : 'Nenhum registro nesta área.';
+            const documents = select.value === 'documents';
+            records.hidden = documents && !rows.length;
+            status.textContent = documents
+                ? (rows.length ? 'Solicitações de documentos' : '')
+                : (rows.length ? '' : 'Nenhum registro nesta área.');
         } catch (error) {
             status.textContent = error.message;
         }

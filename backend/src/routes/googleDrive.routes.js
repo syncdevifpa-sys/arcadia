@@ -226,11 +226,12 @@ router.post('/migrate-next', authenticateToken, authorizeAdmin, async (_req, res
 router.get('/documents', authenticateToken, authorizeAdmin, async (_req, res) => {
     try {
         const active = storage.enabled();
-        const remote = active ? 'drive_file_id IS NOT NULL' : 'false';
+        const remote = active ? 'i.drive_file_id IS NOT NULL' : 'false';
         const [items] = await db.execute(
-            "SELECT id_item, titulo, nome_arquivo, visibilidade, CASE WHEN " + remote +
-            " THEN 'Google Drive' WHEN conteudo IS NOT NULL THEN 'Neon' ELSE 'Indisponível' END AS armazenamento" +
-            " FROM documento_itens WHERE tipo = 'arquivo' ORDER BY id_item DESC"
+            "SELECT i.id_item, i.titulo, i.nome_arquivo, i.visibilidade, i.autor_obra, i.criado_em, " +
+            "COALESCE(NULLIF(TRIM(u.nome_social), ''), u.nome) AS publicador, CASE WHEN " + remote +
+            " THEN 'Google Drive' WHEN i.conteudo IS NOT NULL THEN 'Neon' ELSE 'Indisponível' END AS armazenamento" +
+            " FROM documento_itens i JOIN usuarios u ON u.id_usuario = i.id_usuario WHERE i.tipo = 'arquivo' ORDER BY i.id_item DESC"
         );
         res.json({ active, items });
     } catch {
