@@ -2,6 +2,16 @@ const router = require('express').Router();
 const { authenticateToken, authorizeAdmin } = require('../middlewares/auth.middleware');
 const service = require('../services/admin.service');
 router.use(authenticateToken, authorizeAdmin);
+router.get('/campus-map/improvements', (_req, res) => {
+    res.set('Cache-Control', 'private, no-store').json([
+        "Confirmar o bloco de Recursos Pesqueiros e Aquicultura.",
+        "Detalhar as salas de Química no conjunto C/D, as demais áreas de Agrimensura, Geografia e Cartografia em N/M e a divisão de Biologia e Microscopia entre S e T.",
+        "Completar os andares e números das salas, especialmente dos laboratórios do E, Matemática e professores no M e dos serviços do N1.",
+        "Revisar a localização atual de ASCOM, Protocolo, Direção Geral, NEAB, DEX, DRCIN, NAPNE e DQVAS, indicados no mapa histórico.",
+        "Confirmar o uso atual da piscina e as áreas autorizadas de estacionamento.",
+        "Refinar os contornos e cadastrar entradas, escadas e recursos de acessibilidade após conferência no campus.",
+    ]);
+});
 const action = (fn) => async (req, res) => {
     try {
         const result = await fn(req);

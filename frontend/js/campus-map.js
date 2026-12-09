@@ -29,6 +29,23 @@
             if (text) node.textContent = text;
             return node;
         };
+        const improvements = $('mapImprovements');
+        const improvementsList = $('mapImprovementsList');
+        if (improvements && improvementsList && A.token?.get()) {
+            const controller = new AbortController();
+            cleanups.push(() => {
+                controller.abort();
+                improvements.hidden = true;
+                improvementsList.replaceChildren();
+            });
+            A.api.get('/api/admin/campus-map/improvements', { signal: controller.signal })
+                .then(({ ok, data }) => {
+                    if (!ok || controller.signal.aborted || !Array.isArray(data) || !data.length) return;
+                    improvementsList.replaceChildren(...data.map((item) => create('li', item)));
+                    improvements.hidden = false;
+                })
+                .catch(() => {});
+        }
         const ns = (tag, attrs) => {
             const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
             for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
