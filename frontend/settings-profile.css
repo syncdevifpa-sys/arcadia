@@ -339,12 +339,6 @@ html body.ar-settings-sidebar .ar-split {
 html body.ar-settings-page.ar-has-sidebar .ar-profile-card {
   min-width: 0;
 }
-@media (min-width: 1101px) {
-  html body.ar-settings-page.ar-has-sidebar .ar-profile-card {
-    position: sticky;
-    top: 88px;
-  }
-}
 html body.ar-settings-page.ar-has-sidebar .ar-split .ar-profile-card .ar-profile {
   display: flex;
   flex-direction: column;
@@ -619,11 +613,6 @@ html body.ar-settings-page.ar-has-sidebar .ar-split > .ar-snav a:focus-visible {
   outline-offset: -2px;
   box-shadow: none;
 }
-@media (min-width: 1101px) {
-  html body.ar-settings-page.ar-has-sidebar .ar-profile-card {
-    top: 24px;
-  }
-}
 @media (max-width: 1100px) {
   html body.ar-settings-page.ar-has-sidebar .ar-split {
     grid-template-columns: minmax(0, 1fr) !important;
@@ -643,4 +632,24 @@ html body.ar-settings-page.ar-has-sidebar .ar-split > .ar-snav a:focus-visible {
 .ar-calendar-color-settings > h3 {
   font-size: 1.4em;
   line-height: 1.2;
+}
+
+.ar-settings-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+@media (min-width: 1101px) {
+  html body.ar-settings-page.ar-has-sidebar .ar-split > :is(.ar-profile-card, .ar-settings-content) {
+    align-self: start;
+    max-block-size: calc(100dvh - 136px);
+    overflow: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  .ar-settings-content > * {
+    flex-shrink: 0;
+  }
 }
