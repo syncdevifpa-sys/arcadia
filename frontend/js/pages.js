@@ -724,6 +724,18 @@
             const audience = $('#calendarAudience');
             audience.closest('label').hidden = !institutional && !external;
             const personal = () => audience.value === 'pessoal';
+            const account = external && A.auth.getSessao().id_externo;
+            let initialSource = '';
+            if (account) {
+                const selection = A.calendarCategories.externalSelection(account);
+                if (selection?.personal) audience.value = 'pessoal';
+                initialSource = selection?.source || '';
+            }
+            const saveExternalCalendar = () => {
+                if (account) A.calendarCategories.externalSelection(account, {
+                    personal: personal(), source: $('#calendarSourceFilter').value
+                });
+            };
             $('#btnImportCalendar').style.display = canManage ? '' : 'none';
             $('#btnImportCalendar').addEventListener('click', () => A.calendarImport.open(reload));
             $('#btnEditEvents').addEventListener('click', () =>
@@ -783,6 +795,7 @@
             };
             audience.addEventListener('change', () => {
                 sourcePicker.value = '';
+                saveExternalCalendar();
                 selectedEvents.clear();
                 refreshSources();
                 if (hasSearch()) chooseUsefulMonth();
@@ -942,6 +955,7 @@
                 calendarSearch.focus();
             });
             sourcePicker.addEventListener('change', () => {
+                saveExternalCalendar();
                 selectedEvents.clear();
                 chooseUsefulMonth();
                 render();
@@ -1103,7 +1117,8 @@
             }
             listen(window, 'arcadia:reminders-changed', render);
             function refreshSources() {
-                const selected = sourcePicker.value;
+                const selected = initialSource || sourcePicker.value;
+                initialSource = '';
                 sourcePicker.replaceChildren();
                 const all = document.createElement('option');
                 all.value = '';
@@ -1434,7 +1449,6 @@
 
         async function dashboard() {
             if (!A.auth.exigirLogin()) return;
-            if (A.auth.getSessao().tipo_usuario === 'externo') return;
             /* Meu painel v3 (js/dashboard.js): mesmo ciclo de vida e mesmo cancelamento desta tela. */
             if (A.dashboard?.mount && $('#dbTodo')) {
                 const painel = A.dashboard.mount({ root, api });

@@ -215,8 +215,9 @@
                         name: 'Meu espaço',
                         icon: 'panel',
                         links: [
-                            ['community.html', 'Meu painel', 'panel'],
+                            ['dashboard.html', 'Meu painel', 'panel'],
                             ['tasks.html', 'Tarefas', 'tasks'],
+                            ['documents.html', 'Documentos', 'file'],
                             ['community-settings.html', 'Configurações', 'settings']
                         ]
                     },
@@ -226,9 +227,7 @@
                         links: [
                             ['notices.html', 'Notícias e avisos', 'news'],
                             ['calendar.html', 'Calendário', 'calendar'],
-                            ['people.html', 'Pessoas', 'people'],
                             ['projects.html', 'Projetos', 'projects'],
-                          ['documents.html', 'Documentos', 'file'],
                             ['campus-map.html', 'Mapa do campus', 'map']
                         ]
                     }

@@ -13,7 +13,11 @@
     }
     const status = document.getElementById('externalStatus');
     const settingsView = location.pathname.endsWith('/community-settings.html');
-    if (settingsView) document.title = 'Configurações — Comunidade externa · Arcádia';
+    if (!settingsView) {
+        window.location.replace('dashboard.html');
+        return;
+    }
+    document.title = 'Configurações — Comunidade externa · Arcádia';
     try {
         const options =
             typeof AbortSignal !== 'undefined' && AbortSignal.timeout

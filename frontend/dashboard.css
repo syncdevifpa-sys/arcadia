@@ -1438,3 +1438,31 @@ a.db-task-title:hover {
   animation-duration: 0ms !important;
   animation-iteration-count: 1 !important;
 }
+
+.db-v3 :is(#dbClassesCard, #dbDocsCard, #dbReadAll, #dbNoticeCount, #dbClassesShortcut, #dbCalendarOptions)[hidden] {
+  display: none !important;
+}
+.db-calendar-choice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 4px 10px;
+}
+.db-calendar-choice > button {
+  color: inherit;
+  border-color: currentColor;
+}
+.db-calendar-choice > label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.db-calendar-choice select {
+  max-width: 100%;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px;
+}

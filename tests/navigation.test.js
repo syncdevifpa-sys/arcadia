@@ -212,16 +212,16 @@ test('sidebar marks current section, gates administration and remembers icon rai
     assert.ok(external.sidebar);
     const destinations = external.nodes.filter((node) => node.tag === 'a').map((node) => node.href);
     for (const path of [
-        'community.html',
+        'dashboard.html',
         'community-settings.html',
         'tasks.html',
         'notices.html',
         'calendar.html',
-        'people.html',
+        'documents.html',
         'projects.html'
     ])
         assert.ok(destinations.includes(path));
-    for (const path of ['classes.html', 'admin.html'])
+    for (const path of ['classes.html', 'admin.html', 'people.html'])
         assert.ok(!destinations.includes(path));
 });
 test('mobile drawer closes with Escape, backdrop and navigation; restores background access', () => {

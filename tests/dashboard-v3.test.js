@@ -236,8 +236,8 @@ test('busca do painel agrupa por tipo e ignora acento e caixa', async () => {
     assert.match(type('xyz'), /Nada encontrado para “xyz”/);
 });
 
-test('contas externas não carregam o painel institucional', async () => {
+test('contas externas usam o painel compartilhado com as tarefas disponíveis', async () => {
     const f = fixture(base, { id_externo: 2, tipo_usuario: 'externo' });
     await f.A.dashboard.mount({ root: f.root }).ready;
-    assert.equal(f.nodes.dbTasks?.innerHTML || '', '');
+    assert.match(f.nodes.dbTasks.innerHTML, /db-empty|db-task/);
 });
