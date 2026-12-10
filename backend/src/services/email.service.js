@@ -100,20 +100,7 @@ async function sendReminder(toEmail, reminder) {
         reminder.titulo.length > 150
     )
         throw new Error('INVALID_REMINDER');
-    const transport = nodemailer.createTransport({
-        service: process.env.SMTP_SERVICE || 'gmail',
-        connectionTimeout: 10000,
-        greetingTimeout: 10000,
-        socketTimeout: 15000,
-        requireTLS: true,
-        tls: { rejectUnauthorized: true },
-        disableFileAccess: true,
-        disableUrlAccess: true,
-        maxRecipients: 1,
-        logger: false,
-        debug: false,
-        auth: { user: sender, pass: process.env.SMTP_PASS }
-    });
+    const transport = createNoticeTransport(sender);
     let deadline;
     try {
         const link = new URL(
@@ -151,4 +138,58 @@ async function sendReminder(toEmail, reminder) {
         } catch {}
     }
 }
-module.exports = { recoveryConfigured, sendPasswordRecovery, sendEmailVerification, sendReminder };
+function createNoticeTransport(sender) {
+    return nodemailer.createTransport({
+        service: process.env.SMTP_SERVICE || 'gmail',
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 15000,
+        requireTLS: true,
+        tls: { rejectUnauthorized: true },
+        disableFileAccess: true,
+        disableUrlAccess: true,
+        maxRecipients: 1,
+        logger: false,
+        debug: false,
+        auth: { user: sender, pass: process.env.SMTP_PASS }
+    });
+
+}
+function requirementAlertsConfigured() {
+    return Boolean(process.env.ADMIN_REQUIREMENTS_EMAIL && recoveryConfigured());
+}
+async function notifyRequirement() {
+    if (!requirementAlertsConfigured()) return;
+    const addresses = new Set(process.env.ADMIN_REQUIREMENTS_EMAIL.split(',')
+        .map((address) => address.trim().toLowerCase()).filter(Boolean));
+    await Promise.all([...addresses].map(sendRequirementAlert));
+}
+async function sendRequirementAlert(address) {
+    let transport;
+    let deadline;
+    try {
+        const recipient = emailAddress(address);
+        const sender = emailAddress(process.env.SMTP_USER);
+        const link = new URL('/admin.html', process.env.APP_URL);
+        transport = createNoticeTransport(sender);
+        const result = await Promise.race([
+            transport.sendMail({
+                from: { name: 'Arcádia IFPA', address: sender },
+                to: recipient,
+                envelope: { from: sender, to: [recipient] },
+                subject: 'Novo pedido de vínculo — Arcádia',
+                text: 'Há um pedido de vínculo aguardando análise. Abra Requisitos na Administração: ' + link.href
+            }),
+            new Promise((_, reject) => {
+                deadline = setTimeout(() => reject(new Error('SMTP_TIMEOUT')), 5000);
+            })
+        ]);
+        if (result.accepted?.length !== 1) throw new Error('DELIVERY_FAILED');
+    } catch {
+        console.error('[email] Falha no aviso administrativo de requisito.');
+    } finally {
+        clearTimeout(deadline);
+        try { transport?.close?.(); } catch {}
+    }
+}
+module.exports = { recoveryConfigured, sendPasswordRecovery, sendEmailVerification, sendReminder, notifyRequirement, requirementAlertsConfigured };

@@ -235,7 +235,8 @@ async function confirm(token) {
     if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token))
         fail(400, 'Link inválido, expirado ou já utilizado.');
     const hash = crypto.createHash('sha256').update(token).digest('hex');
-    return transaction(async (connection) => {
+    const { requirementAlertsConfigured, notifyRequirement } = require('./email.service');
+    const { requirementAccount, ...result } = await transaction(async (connection) => {
         const [tokens] = await connection.execute(
             'SELECT * FROM email_tokens WHERE token_hash = ? AND expira_em > NOW() FOR UPDATE',
             [hash]
@@ -275,6 +276,7 @@ async function confirm(token) {
             [kind, id]
         );
         return {
+            requirementAccount: kind === 'external' && ticket.finalidade === 'cadastro' ? id : null,
             message:
                 ticket.finalidade === 'troca'
                     ? 'Novo e-mail confirmado. Entre novamente com o novo endereço.'
@@ -282,6 +284,18 @@ async function confirm(token) {
             reauthenticate: ticket.finalidade === 'troca'
         };
     });
+    if (requirementAccount && requirementAlertsConfigured()) {
+        try {
+            const [pending] = await db.execute(
+                "SELECT id_requisito FROM docente_requisitos WHERE id_externo = ? AND estado = 'pendente'",
+                [requirementAccount]
+            );
+            if (pending.length) await notifyRequirement();
+        } catch {
+            console.error('[email] Falha na consulta do requisito confirmado.');
+        }
+    }
+    return result;
 }
 async function removeAccountState(connection, kind, id) {
     for (const table of ['email_tokens', 'email_estado']) {

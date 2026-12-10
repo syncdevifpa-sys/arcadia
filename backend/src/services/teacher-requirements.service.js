@@ -163,7 +163,8 @@ function createRequirements(database = db) {
         return request ? request.tipo_solicitado || 'docente' : null;
     }
     async function submit(key, body, explicitChange = false) {
-        return transaction(async (c) => {
+        const { notifyRequirement } = require('./email.service');
+        const { notify, ...response } = await transaction(async (c) => {
             const profile = await external(c, key, true);
             const [rows] = await c.execute(
                 'SELECT * FROM docente_requisitos WHERE id_externo=? FOR UPDATE',
@@ -201,7 +202,7 @@ function createRequirements(database = db) {
                         rows[0].id_requisito
                     ]
                 );
-                return { id_requisito: rows[0].id_requisito };
+                return { id_requisito: rows[0].id_requisito, notify: rows[0].estado !== 'pendente' };
             }
             const result = await insertRequest(
                 c,
@@ -209,8 +210,10 @@ function createRequirements(database = db) {
                 { ...details, origem_solicitacao: explicitChange ? 'configuracoes' : 'cadastro' },
                 profile
             );
-            return { id_requisito: result.insertId };
+            return { id_requisito: result.insertId, notify: true };
         });
+        if (notify) await notifyRequirement();
+        return response;
     }
     async function list(actor) {
         return transaction(async (c) => {
