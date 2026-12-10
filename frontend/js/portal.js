@@ -374,7 +374,6 @@
             icon: 'calendar'
         }
     ];
-    var externalPalette = window.Arcadia?.auth?.getSessao()?.tipo_usuario === 'externo';
 
     var SCOPE_LABELS = {
         Notices: 'Notícias e avisos',
@@ -411,7 +410,7 @@
             '<button type="button" class="ar-chip" aria-pressed="false" data-scope="Tasks">Tarefas</button>' +
             '<button type="button" class="ar-chip" aria-pressed="false" data-scope="Documents">Documentos</button>' +
             '<button type="button" class="ar-chip" aria-pressed="false" data-scope="Projects">Projetos</button>' +
-            '<button type="button" class="ar-chip" aria-pressed="false" data-scope="People">Pessoas</button>' +
+            (session().tipo_usuario === 'externo' ? '' : '<button type="button" class="ar-chip" aria-pressed="false" data-scope="People">Pessoas</button>') +
             '<button type="button" class="ar-chip" aria-pressed="false" data-scope="Calendar">Calendário</button>' +
             '</div>' +
             '</div>' +
@@ -488,7 +487,9 @@
 
         function renderResults() {
             var q = input.value.trim().toLowerCase();
-            filteredItems = window.Arcadia.globalSearch.match([...PALETTE_DATA,...contentItems],q,activeScope);
+            var items = [...PALETTE_DATA, ...contentItems];
+            if (session().tipo_usuario === 'externo') items = items.filter(item => item.type !== 'People');
+            filteredItems = window.Arcadia.globalSearch.match(items, q, activeScope);
 
             if (filteredItems.length === 0) {
                 resultsEl.innerHTML =
