@@ -14,24 +14,45 @@
     const status = document.getElementById('externalStatus');
     const settingsView = location.pathname.endsWith('/community-settings.html');
     if (settingsView) document.title = 'Configurações — Comunidade externa · Arcádia';
+    else loadDashboardTasks();
+
+    async function loadDashboardTasks() {
+        const list = document.getElementById('externalTasks');
+        const feedback = document.getElementById('externalTasksStatus');
+        if (!list || !feedback) return;
+        try {
+            const tasks = await A.api.expect(A.api.get('/api/tasks'));
+            const pending = tasks.filter(task => !task.arquivada_em && task.status !== 'concluida');
+            for (const task of pending.slice(0, 5)) {
+                const item = document.createElement('li');
+                item.textContent = task.titulo;
+                list.append(item);
+            }
+            feedback.textContent = !pending.length
+                ? 'Você não tem tarefas pendentes.'
+                : pending.length > 5 ? 'Mostrando 5 de ' + pending.length + ' tarefas pendentes.' : '';
+        } catch {
+            feedback.textContent = 'Não foi possível carregar as tarefas. Abra Tarefas para tentar novamente.';
+        }
+    }
     try {
         const options =
             typeof AbortSignal !== 'undefined' && AbortSignal.timeout
                 ? { signal: AbortSignal.timeout(15000) }
                 : {};
         const profile = await A.api.expect(A.api.get('/api/external/me', options));
-        document.getElementById('externalName').textContent =
-            A.firstPersonName?.(profile.nome) || A.formatPersonName(profile.nome).split(/\s+/)[0];
         const greeting = document.getElementById('externalGreeting');
         if (greeting)
             greeting.textContent = settingsView
                 ? 'Configurações'
                 : 'Olá, ' + A.formatPersonName(profile.nome).split(' ')[0];
+        if (!settingsView) return;
+        document.getElementById('externalName').textContent =
+            A.firstPersonName?.(profile.nome) || A.formatPersonName(profile.nome).split(/\s+/)[0];
         document.getElementById('externalEmail').textContent = profile.email;
         document.getElementById('externalOrganization').textContent =
             profile.organizacao || 'Não informada';
         status.textContent = '';
-        if (!settingsView) return;
         const editor = document.createElement('details');
         editor.className = 'ar-external-edit';
         const summary = document.createElement('summary');
@@ -94,7 +115,7 @@
             }
         };
     } catch {
-        status.textContent = 'Não foi possível carregar o perfil. Tente novamente mais tarde.';
+        if (status) status.textContent = 'Não foi possível carregar o perfil. Tente novamente mais tarde.';
         for (const id of ['externalName', 'externalEmail', 'externalOrganization']) {
             const field = document.getElementById(id);
             if (field) field.textContent = 'Indisponível';

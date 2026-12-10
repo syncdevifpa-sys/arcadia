@@ -168,10 +168,7 @@ test('página de comunidade carrega apenas perfil externo e usa o logout compart
     const nodes = Object.fromEntries(
         [
             'externalLogout',
-            'externalStatus',
-            'externalName',
-            'externalEmail',
-            'externalOrganization'
+            'externalGreeting'
         ].map((id) => [
             id,
             {
@@ -211,11 +208,12 @@ test('página de comunidade carrega apenas perfil externo e usa o logout compart
         context
     );
     assert.deepEqual(calls, ['/api/external/me']);
-    assert.equal(nodes.externalName.textContent, 'Visitante');
+    assert.equal(nodes.externalGreeting.textContent, 'Olá, Visitante');
     assert.equal(exited, false);
     const html=fs.readFileSync(path.join(__dirname,'../frontend/community.html'),'utf8');
     assert.match(html, /<[^>]*\bid="externalLogout"[^>]*\bdata-sign-out(?=[\s=>])[^>]*>/);
     assert.ok(html.includes('src="js/auth.js"'));
+    assert.doesNotMatch(html, /id="(?:externalEmail|externalOrganization|accountSettings)"/);
 });
 
 require('node:test').beforeEach((t) => {
