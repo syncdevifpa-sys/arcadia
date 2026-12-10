@@ -44,8 +44,21 @@
   margin-block: 24px 40px;
 }
 .ar-community-dashboard {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
   align-items: start;
+}
+.ar-community-task-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ar-community-task-list li {
+  padding: 12px 14px;
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface-sunken);
+  overflow-wrap: anywhere;
 }
 .ar-community-card,
 .ar-community-content > details {
