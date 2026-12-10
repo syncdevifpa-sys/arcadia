@@ -53,3 +53,12 @@ html[data-theme] .home-content-page .home-primary-actions .btn--primary { backgr
 /* Alternância de tema visível na navegação, também para visitantes. */
 .home-content-page .nav-actions .theme-toggle { flex:0 0 36px;width:36px;height:36px;display:inline-grid;place-items:center;padding:8px;border:1px solid var(--color-card-border);border-radius:50%;background:transparent;color:var(--color-ink); }
 .home-content-page .nav-actions .theme-toggle svg { width:18px;height:18px; }
+
+#noticias {
+  scroll-margin-block-start: 6rem;
+}
+@media (min-width: 801px) {
+  .home-content-page .home-campus-banner.container {
+    margin-block-end: 32px;
+  }
+}

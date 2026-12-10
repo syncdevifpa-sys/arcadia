@@ -535,3 +535,7 @@ html[data-portal-navigation='pending'] .ar-navpill {
 @keyframes ar-refresh-spin { to { transform:rotate(360deg); } }
 @media(prefers-reduced-motion:reduce) { .ar-notifications-refresh[aria-busy=true] svg { animation:none; } }
 html[data-motion=reduced] .ar-notifications-refresh[aria-busy=true] svg { animation:none; }
+
+.ar-portal-sidebar a[aria-current='page'] {
+  font-weight: 700;
+}

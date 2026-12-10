@@ -31,7 +31,7 @@
     <script src="js/dialog-shell.js"></script>
     <link rel="stylesheet" href="dialog-shell.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Avisos e notícias</title>
+    <title>Notícias e avisos</title>
     <link
       rel="preload"
       href="fonts/Onest-Variable-latin.woff2"
@@ -119,7 +119,7 @@
           <a href="index.html">Início</a>
           <a href="dashboard.html">Meu painel</a>
           <a href="notices.html" aria-current="page"
-            >Avisos e notícias<sup class="ar-sup">(0)</sup></a
+            >Notícias e avisos<sup class="ar-sup">(0)</sup></a
           >
           <a href="tasks.html">Tarefas</a>
           <a href="documents.html">Documentos</a>
@@ -133,8 +133,8 @@
           <button
             type="button"
             class="ar-iconbtn"
-            aria-label="Buscar (Ctrl+K)"
-            title="Buscar (Ctrl+K)"
+            aria-label="Pesquisar (Ctrl+K)"
+            title="Pesquisar (Ctrl+K)"
             data-search-trigger
           >
             <svg
@@ -222,7 +222,7 @@
             <circle class="d" cx="752" cy="133" r="5"></circle>
             <circle class="s" cx="470" cy="128" r="9" opacity="0.9"></circle>
           </svg>
-          <h1 class="ar-hero-title">Avisos e notícias<sup class="ar-hero-count">(0)</sup></h1>
+          <h1 class="ar-hero-title">Notícias e avisos<sup class="ar-hero-count">(0)</sup></h1>
           <div class="ar-hero-side">
             <p class="ar-hero-desc">
               Avisos oficiais sobre matrículas, bolsas de pesquisa, eventos e calendário. Os avisos
@@ -247,7 +247,7 @@
                   <path d="m12 5 7 7-7 7"></path>
                 </svg>
               </button>
-              <button type="button" class="ar-iconbtn ar-compact-action" id="btnExportCsv" title="Exportar CSV" aria-label="Exportar CSV">
+              <button type="button" class="ar-btn ar-btn--secondary" id="btnExportCsv" title="Exportar publicações em CSV" aria-label="Exportar publicações em CSV">
                 <svg
                   class="ar-icon"
                   width="16"
@@ -264,6 +264,7 @@
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                   <path d="m7 10 5 5 5-5"></path>
                 </svg>
+                <span>Exportar CSV</span>
               </button>
             </div>
           </div>
@@ -275,7 +276,7 @@
         <div class="ar-split ar-collection-layout">
           <!-- Controles de filtragem -->
           <section class="ar-collection-controls" aria-label="Controles de publicações">
-            <aside class="ar-filter ar-collection-filters" aria-label="Filtros de avisos">
+            <aside class="ar-filter ar-collection-filters" aria-label="Busca e filtros de notícias e avisos">
               <label class="ar-search" style="background: var(--surface)">
                 <svg
                   class="ar-icon"
@@ -292,8 +293,8 @@
                   <path d="m21 21-4.34-4.34"></path>
                   <circle cx="11" cy="11" r="8"></circle>
                 </svg>
-                <span class="ar-sr">Buscar aviso</span>
-                <input type="search" id="filterTextNotices" placeholder="Buscar avisos..." />
+                <span class="ar-sr">Pesquisar publicações</span>
+                <input type="search" id="filterTextNotices" placeholder="Pesquisar publicações" />
               </label>
 
               <details
@@ -370,7 +371,7 @@
                   </section>
                   <label class="ar-field notice-type-filter"
                     >Tipo de publicação<select id="filterNoticeType">
-                      <option value="">Avisos e notícias</option>
+                      <option value="">Notícias e avisos</option>
                       <option value="aviso">Avisos</option>
                       <option value="noticia">Notícias</option>
                     </select></label
@@ -549,7 +550,7 @@
             </aside>
             <div class="ar-toolbar ar-collection-viewbar">
               <div class="ar-seg" role="group" aria-label="Visualizações" data-notice-views>
-                <button type="button" aria-pressed="true" data-view="lista">Quadro</button>
+                <button type="button" aria-pressed="true" data-view="lista">Cards</button>
                 <button type="button" aria-pressed="false" data-view="tabela">Tabela</button>
                 <button type="button" aria-pressed="false" data-view="compacta">Lista</button>
                 <button type="button" aria-pressed="false" data-view="quadro">Situação</button>
@@ -571,7 +572,7 @@
           <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
             <!-- Barra de controles da coleção -->
 
-            <span class="ar-collection-count" id="noticesSummary">Carregando avisos...</span>
+            <span class="ar-collection-count" id="noticesSummary" role="status">Carregando avisos...</span>
             <div id="view-container">
               <div data-view-panel="compacta" style="display: none">
                 <ul class="ar-content-list" id="noticeCompactList"></ul>

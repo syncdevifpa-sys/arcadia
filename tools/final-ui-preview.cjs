@@ -515,6 +515,9 @@ app.get('/api/classes/academic/catalog', (_req,res)=>{
 });
 app.get(/^\/api\//, (_req, res) => res.json([]));
 app.use('/api', (_req, res) => res.status(405).json({ error: 'Prévia sem gravação' }));
+app.get(/^\/noticias\/(\d+)\/[^/]+\/?$/, (req, res) => {
+    res.redirect('/notice.html?id=' + req.params[0]);
+});
 app.get('/:file.html', (req, res, next) => {
     const file = path.join(__dirname, '../frontend', path.basename(req.params.file) + '.html');
     if (!fs.existsSync(file)) return next();

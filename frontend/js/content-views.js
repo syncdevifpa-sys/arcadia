@@ -31,7 +31,7 @@
             } catch {}
             state = { mode, preference, toolbar, rows, groupKey, labels };
             for (const [value, label] of [
-                ['cards', 'Quadro'],
+                ['cards', 'Cards'],
                 ['table', 'Tabela'],
                 ['list', 'Lista'],
                 ['status', 'Situação']

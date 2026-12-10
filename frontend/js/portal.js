@@ -333,7 +333,7 @@
         },
         {
             type: 'Notices',
-            title: 'Avisos e notícias',
+            title: 'Notícias e avisos',
             meta: 'Mural acadêmico',
             href: 'notices.html',
             icon: 'bell'
@@ -377,7 +377,7 @@
     var externalPalette = window.Arcadia?.auth?.getSessao()?.tipo_usuario === 'externo';
 
     var SCOPE_LABELS = {
-        Notices: 'Avisos e notícias',
+        Notices: 'Notícias e avisos',
         Tasks: 'Tarefas',
         Documents: 'Documentos',
         Projects: 'Projetos',
@@ -407,7 +407,7 @@
             '<p class="ar-pal-hint">Pesquise conteúdos e pessoas aos quais sua conta tem acesso.</p>' +
             '<div class="ar-chipbar" id="ar-pal-scopes" role="group" aria-label="Seções da busca">' +
             '<button type="button" class="ar-chip" aria-pressed="true" data-scope="All">Todos</button>' +
-            '<button type="button" class="ar-chip" aria-pressed="false" data-scope="Notices">Avisos e notícias</button>' +
+            '<button type="button" class="ar-chip" aria-pressed="false" data-scope="Notices">Notícias e avisos</button>' +
             '<button type="button" class="ar-chip" aria-pressed="false" data-scope="Tasks">Tarefas</button>' +
             '<button type="button" class="ar-chip" aria-pressed="false" data-scope="Documents">Documentos</button>' +
             '<button type="button" class="ar-chip" aria-pressed="false" data-scope="Projects">Projetos</button>' +
@@ -418,7 +418,7 @@
             '<div class="ar-pal-body">' +
             '<div class="ar-pal-list" id="ar-pal-results" role="listbox"></div>' +
             '<div class="ar-pal-preview" id="ar-pal-preview">' +
-            '<div class="ar-field-label" style="color:var(--on-field)" id="ar-pal-prev-eyebrow">Avisos e notícias</div>' +
+            '<div class="ar-field-label" style="color:var(--on-field)" id="ar-pal-prev-eyebrow">Notícias e avisos</div>' +
             '<h4 id="ar-pal-prev-title">Selecione um item</h4>' +
             '<p id="ar-pal-prev-meta" style="margin-top:4px;">Use as setas para navegar</p>' +
             '<p id="ar-pal-prev-desc" style="margin-top:8px;"></p>' +
@@ -797,10 +797,10 @@
         seg.setAttribute('role', 'group');
         seg.setAttribute('aria-label', 'Modo de exibição');
         var modes = {
-            cards: [0, 'layout-grid', 'Quadro'],
+            cards: [0, 'layout-grid', 'Cards'],
             status: [3, 'columns-3', 'Situação'],
-            board: [0, 'layout-grid', 'Quadro'],
-            quadro: [0, 'layout-grid', 'Quadro'],
+            board: [0, 'layout-grid', 'Cards'],
+            quadro: [0, 'layout-grid', 'Cards'],
             table: [1, 'table-2', 'Tabela'],
             tabela: [1, 'table-2', 'Tabela'],
             list: [2, 'list', 'Lista'],
@@ -809,12 +809,12 @@
         };
         var buttons = Array.from(seg.querySelectorAll('button'));
         if (seg.hasAttribute('data-notice-views')) {
-            modes.lista = [0, 'layout-grid', 'Quadro'];
+            modes.lista = [0, 'layout-grid', 'Cards'];
             modes.compacta = [2, 'list', 'Lista'];
             modes.quadro = [3, 'columns-3', 'Situação'];
         }
         if (seg.hasAttribute('data-task-views')) {
-            modes.list = [0, 'layout-grid', 'Quadro'];
+            modes.list = [0, 'layout-grid', 'Cards'];
             modes.compacta = [2, 'list', 'Lista'];
             modes.board = [3, 'columns-3', 'Situação'];
         }

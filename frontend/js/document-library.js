@@ -422,7 +422,8 @@
                 element(
                     'p',
                     [
-                        item.tipo === 'link' ? 'Link' : item.tamanho ? size(item.tamanho) : '',
+                        item.tipo === 'link' ? 'Link' : item.nome_arquivo?.match(/\.([a-z0-9]{1,8})$/i)?.[1].toUpperCase() || 'Arquivo',
+                        item.tipo === 'arquivo' && item.tamanho ? size(item.tamanho) : '',
                         mode === 'review'
                             ? 'Em revisão para publicação'
                             : mode === 'public'
@@ -503,7 +504,7 @@
                 const downloadButton = button('Baixar', (event) =>
                     download({ ...item, reviewing: mode === 'review' }, event)
                 );
-                downloadButton.setAttribute('aria-label', 'Baixar ' + item.titulo);
+                downloadButton.setAttribute('aria-label', 'Baixar arquivo: ' + item.titulo);
                 actions.append(downloadButton);
             }
             const edit = button('Editar', () => documentEditor(item));

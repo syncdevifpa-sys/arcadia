@@ -72,7 +72,7 @@
             pickerLabel.append(picker);
             const send = node('button', 'Enviar pedido', 'ar-btn');
             send.type = 'submit';
-            const find = button('Buscar turmas', (event) =>
+            const find = button('Pesquisar turmas', (event) =>
                 run(event.currentTarget, status, loadOptions)
             );
             form.append(searchLabel, find, pickerLabel, send);

@@ -263,7 +263,7 @@ test('compact navigation has distinct semantic icons and accessible names', () =
     const paths = links.map((n) => n.children[0].children[0].attributes.d);
     assert.equal(new Set(paths).size, links.length);
     assert.ok(links.every((n) => n.title && n.attributes['aria-label'] === n.title));
-    assert.equal(links.find((n) => n.href === 'notices.html').title, 'Avisos e notícias');
+    assert.equal(links.find((n) => n.href === 'notices.html').title, 'Notícias e avisos');
 });
 
 test('sino abre quadro sobre a página, carrega lembretes reais e fecha com Escape sem navegar', async () => {

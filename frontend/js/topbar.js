@@ -129,8 +129,8 @@ function mountTopbar() {
             '<svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>';
         const input = document.createElement('input');
         input.type = 'search';
-        input.placeholder = 'Pesquisar';
-        input.setAttribute('aria-label', 'Pesquisar no Arcádia');
+        input.placeholder = 'Pesquisar no portal';
+        input.setAttribute('aria-label', 'Pesquisar no portal');
         field.append(input);
         bar.insertBefore(field, end);
         function openSearch() {

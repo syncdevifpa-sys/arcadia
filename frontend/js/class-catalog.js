@@ -16,7 +16,7 @@
             if (text) node.textContent = text;
             return node;
         };
-        const search = e.field('Buscar no catálogo', { type: 'search', maxLength: 100 });
+        const search = e.field('Pesquisar no catálogo', { type: 'search', maxLength: 100 });
         const picker = e.select('Disciplina do catálogo', []);
         picker.required = true;
         const feedback = make('p');

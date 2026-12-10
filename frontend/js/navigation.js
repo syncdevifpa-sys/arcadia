@@ -193,7 +193,7 @@
                       name: 'Conteúdo',
                       icon: 'file',
                       links: [
-                          ['notices.html', 'Avisos e notícias', 'news'],
+                          ['notices.html', 'Notícias e avisos', 'news'],
                           ['calendar.html', 'Calendário', 'calendar'],
                           ['projects.html', 'Projetos', 'projects'],
                           ['documents.html', 'Documentos', 'file'],
@@ -224,7 +224,7 @@
                         name: 'Conteúdo',
                         icon: 'file',
                         links: [
-                            ['notices.html', 'Avisos e notícias', 'news'],
+                            ['notices.html', 'Notícias e avisos', 'news'],
                             ['calendar.html', 'Calendário', 'calendar'],
                             ['people.html', 'Pessoas', 'people'],
                             ['projects.html', 'Projetos', 'projects'],
@@ -248,7 +248,7 @@
                         name: 'Conteúdo',
                         icon: 'file',
                         links: [
-                            ['notices.html', 'Avisos e notícias', 'news'],
+                            ['notices.html', 'Notícias e avisos', 'news'],
                             ['calendar.html', 'Calendário', 'calendar'],
                             ['people.html', 'Pessoas', 'people'],
                             ['projects.html', 'Projetos', 'projects'],

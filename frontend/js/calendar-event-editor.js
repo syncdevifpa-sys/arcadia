@@ -46,7 +46,7 @@
         dialog.setAttribute('aria-labelledby', 'calendarEventPickerTitle');
         const heading = make('h2', 'Editar eventos cadastrados');
         heading.id = 'calendarEventPickerTitle';
-        const label = make('label', 'Buscar por título, data, local ou período');
+        const label = make('label', 'Pesquisar por título, data, local ou período');
         label.className = 'ar-field';
         const search = make('input');
         search.type = 'search';

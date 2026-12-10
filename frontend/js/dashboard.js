@@ -837,7 +837,7 @@
                 }
             });
             const portal = A.openCommandPalette
-                ? [['Portal', [{ label: q ? 'Buscar “' + query.trim() + '” no portal inteiro' : 'Ir para uma área do portal', hint: 'Busca completa', run: () => openPortalSearch(query) }]]]
+                ? [['Portal', [{ label: q ? 'Pesquisar “' + query.trim() + '” no portal inteiro' : 'Ir para uma área do portal', hint: 'Busca completa', run: () => openPortalSearch(query) }]]]
                 : [];
             if (!q) {
                 const now = sortTasks(openTasks().filter((t) => ['late', 'today'].includes(bucket(t))));

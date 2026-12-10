@@ -132,8 +132,8 @@
           <button
             type="button"
             class="ar-iconbtn"
-            aria-label="Buscar (Ctrl+K)"
-            title="Buscar (Ctrl+K)"
+            aria-label="Pesquisar (Ctrl+K)"
+            title="Pesquisar (Ctrl+K)"
             data-search-trigger
           >
             <svg
@@ -1309,7 +1309,7 @@
         document.getElementById('campoNomeSocial').value = sessao.nome_social || '';
         document.getElementById('campoCurso').value = '';
         var matriculaTag = document.getElementById('confProfileMatricula');
-        matriculaTag.textContent = sessao.matricula ? 'ID ' + sessao.matricula : '';
+        matriculaTag.textContent = sessao.matricula ? 'Matrícula ' + sessao.matricula : '';
         matriculaTag.hidden = !String(sessao.matricula || '').trim();
         document.getElementById('confProfileRole').textContent = Arcadia.auth.paraVinculo(
           sessao.tipo_usuario
@@ -1377,7 +1377,7 @@
           }
         }
         if (sessao.matricula) {
-          document.getElementById('confProfileMatricula').textContent = 'ID ' + sessao.matricula;
+          document.getElementById('confProfileMatricula').textContent = 'Matrícula ' + sessao.matricula;
           document.getElementById('confProfileMatricula').hidden = false;
         }
         if (sessao.sobre) {

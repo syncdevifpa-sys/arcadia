@@ -76,6 +76,18 @@
 .ar-page-help-dialog p {
   line-height: 1.6;
 }
+
+.ar-page-help-icons {
+  list-style: none;
+  padding: 0;
+}
+.ar-page-help-icons li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 10px;
+  margin-block: 8px;
+  align-items: start;
+}
 .ar-app :is(.ar-main, .ar-route-main, .ar-panel, .ar-card, .ac-context, .ac-content),
 .ar-library-layout > *,
 .ac-workspace > * {

@@ -591,6 +591,16 @@
         max-height: 150px;
       }
 
+      @media (max-width: 420px) {
+        .ar-auth-header {
+          flex-wrap: wrap;
+          gap: 8px;
+          padding-inline: 12px;
+        }
+        .ar-auth-header .ar-brand {
+          min-width: 0;
+        }
+      }
       @media (max-width: 900px) {
         .ar-auth-card-main {
           grid-template-columns: 1fr;

@@ -622,7 +622,7 @@
 .ac-nav-group summary:focus-visible { outline:2px solid var(--focus);outline-offset:2px;border-radius:6px; }
 /* A engrenagem abre o mesmo conjunto de ações, sem ocupar o centro com uma lista extensa. */
 .ac-management { position:relative;margin-block:8px; }
-.ac-management > .ac-management-trigger { display:grid;place-items:center;padding:8px;min-width:40px;width:40px;height:40px;list-style:none;border-color:var(--line);font-size:20px; }
+.ac-management > .ac-management-trigger { display:grid;place-items:center;padding:8px;min-height:44px;min-width:44px;padding-inline:14px;list-style:none;border-color:var(--line);font-size:inherit; }
 .ac-management > .ac-management-trigger::-webkit-details-marker { display:none; }
 .ac-management-panel { box-sizing:border-box;position:absolute;z-index:25;right:0;top:100%;width:min(620px,calc(100vw - 48px));max-height:65dvh;overflow:auto;box-shadow:var(--shadow-float); }
 .ac-management:not([open]) > .ac-management-panel { display:none; }

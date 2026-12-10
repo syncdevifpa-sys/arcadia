@@ -445,7 +445,7 @@
         const heading = q('#classContext');
         const management = el('details', undefined, 'ac-management');
         management.hidden = true;
-        const summary = el('summary', '⚙', 'ac-management-trigger');
+        const summary = el('summary', 'Gerenciar', 'ac-management-trigger');
         summary.title = 'Gerenciar turma e disciplina';
         summary.setAttribute('aria-label', 'Gerenciar turma e disciplina');
         const panel = el('div', undefined, 'ac-management-panel');

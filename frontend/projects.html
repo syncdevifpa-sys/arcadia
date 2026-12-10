@@ -130,8 +130,8 @@
           <button
             type="button"
             class="ar-iconbtn"
-            aria-label="Buscar (Ctrl+K)"
-            title="Buscar (Ctrl+K)"
+            aria-label="Pesquisar (Ctrl+K)"
+            title="Pesquisar (Ctrl+K)"
             data-search-trigger
           >
             <svg
@@ -249,7 +249,7 @@
         </section>
 
         <!-- Filtros por eixo temático -->
-        <div class="ar-project-tools">
+        <div class="ar-project-tools" role="search" aria-label="Pesquisar e filtrar projetos">
           <label class="ar-search">
             <svg
               width="18"
@@ -263,11 +263,11 @@
               <circle cx="10.5" cy="10.5" r="6.5" />
               <path d="m16 16 5 5" />
             </svg>
-            <span class="ar-sr">Buscar projetos</span>
+            <span class="ar-sr">Pesquisar projetos</span>
             <input
               id="filterProjectText"
               type="search"
-              placeholder="Buscar projetos..."
+              placeholder="Pesquisar projetos"
               aria-describedby="projectSearchStatus"
             />
           </label>

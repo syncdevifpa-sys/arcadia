@@ -12,7 +12,7 @@ test('todas as áreas com orientação carregam a ajuda uma vez, inclusive scrip
         assert.equal((html.match(/src="js\/page-help.js"/g) || []).length, 1, file);
         assert.match(html, /src="js\/dialog-shell.js"/, file);
     }
-    assert.equal(covered, 14);
+    assert.equal(covered, 15);
 });
 
 test('ajuda contextual não duplica botões, usa diálogo com nome e restaura foco', () => {

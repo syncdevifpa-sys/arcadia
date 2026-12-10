@@ -368,3 +368,28 @@
 
 /* O resultado referenciado fica identificado sem esconder os demais resultados. */
 .ar-library-item[aria-current=true] { outline:2px solid var(--ink-muted);outline-offset:2px; }
+
+:is(#noticesCardsGrid, #noticeCompactList, #gridProjetos) .ar-card-title {
+  overflow-wrap: anywhere;
+}
+:is(.ar-notice-card-actions, .ar-card-actions) > .ar-card-open {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin-inline-end: auto;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+:is(.ar-notice-card-actions, .ar-card-actions) > .ar-card-open:focus-visible {
+  outline: 2px solid var(--focus, currentColor);
+  outline-offset: 2px;
+}
+.ar-urgent-label > span {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.2em;
+  block-size: 1.2em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-weight: 700;
+}
