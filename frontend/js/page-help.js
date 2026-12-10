@@ -32,7 +32,10 @@
     const download = ['Baixar', 'Salva uma cópia do arquivo.', '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>'];
     const palette = ['Paleta', 'Permite personalizar a cor do banner desta aba.', '<path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 0-4 1 1 0 0 1 0-2h4a4 4 0 0 0 4-4c0-4-4-8-9-8Z"/><path d="M7 11h.01M9 7h.01M14 7h.01M17 10h.01"/>'];
     const iconsByPage = {
-        'dashboard.html': [palette, openLink],
+        'dashboard.html': [palette, openLink, [
+            'Escolher calendário', 'Abre o seletor de calendário para o próximo compromisso e as próximas datas.',
+            '<path d="M3 6h18v15H3zM7 3v6m10-6v6M3 11h18M8 16h8"/>'
+        ]],
         'notices.html': [edit, remove, pin, ['Exportar CSV', 'Baixa uma planilha de publicações.', download[2]], palette],
         'notice.html': [edit, remove, copy, openLink],
         'projects.html': [edit, remove, pin, palette],

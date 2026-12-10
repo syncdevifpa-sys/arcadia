@@ -63,7 +63,7 @@ window.Arcadia = window.Arcadia || {};
             const page = (location.pathname || '').split('/').pop();
             if (
                 externalRestricted.has(page) ||
-                ['dashboard.html', 'settings.html'].includes(page)
+                page === 'settings.html'
             ) {
                 document.body?.replaceChildren();
                 window.location.replace(

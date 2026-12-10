@@ -312,7 +312,7 @@
                 const account = A.auth?.getSessao() || {};
                 if (
                     route.private &&
-                    (!A.auth?.estaLogado() || account.tipo_usuario === 'externo')
+                    (!A.auth?.estaLogado() || (account.tipo_usuario === 'externo' && !url.pathname.endsWith('/dashboard.html')))
                 ) {
                     throw Object.assign(new Error('Acesso requer sessão institucional.'), {
                         destination: new URL(

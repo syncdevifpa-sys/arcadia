@@ -78,7 +78,7 @@ window.Arcadia = window.Arcadia || {};
     }
 
     function irParaPortal() {
-        const target = getSessao().tipo_usuario === 'externo' ? 'community.html' : 'dashboard.html';
+        const target = 'dashboard.html';
         if (Arcadia.loginNavigation) Arcadia.loginNavigation.go(target);
         else window.location.href = target;
     }

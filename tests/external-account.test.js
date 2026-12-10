@@ -164,58 +164,24 @@ test('comparação institucional é exata e domínio não permite autoatribuir c
     }
 });
 
-test('página de comunidade carrega apenas perfil externo e usa o logout compartilhado', async () => {
-    const nodes = Object.fromEntries(
-        [
-            'externalLogout',
-            'externalStatus',
-            'externalName',
-            'externalEmail',
-            'externalOrganization'
-        ].map((id) => [
-            id,
-            {
-                addEventListener(_, fn) {
-                    this.click = fn;
-                }
-            }
-        ])
-    );
-    const calls = [];
-    let exited = false;
+test('o endereço antigo da comunidade externa abre o painel compartilhado', async () => {
+    let destination;
+    const location = { pathname: '/community.html', replace: value => { destination = value; } };
     const context = {
-        location: { pathname: '/community.html' },
+        location,
         window: {
+            location,
             Arcadia: {
-                formatPersonName: value => value,
                 token: { get: () => 'test-token' },
-                auth: {
-                    getSessao: () => ({ logado: true, tipo_usuario: 'externo' }),
-                    logout: () => {
-                        exited = true;
-                    }
-                },
-                api: {
-                    expect: (promise) => promise,
-                    get: async (url) => {
-                        calls.push(url);
-                        return { nome: 'Visitante', email: 'visitante@gmail.com' };
-                    }
-                }
+                auth: { getSessao: () => ({ logado: true, tipo_usuario: 'externo' }) }
             }
         },
-        document: { getElementById: (id) => nodes[id] }
+        document: { getElementById: () => null }
     };
     await vm.runInNewContext(
-        fs.readFileSync(path.join(__dirname, '../frontend/js/community.js'), 'utf8'),
-        context
+        fs.readFileSync(path.join(__dirname, '../frontend/js/community.js'), 'utf8'), context
     );
-    assert.deepEqual(calls, ['/api/external/me']);
-    assert.equal(nodes.externalName.textContent, 'Visitante');
-    assert.equal(exited, false);
-    const html=fs.readFileSync(path.join(__dirname,'../frontend/community.html'),'utf8');
-    assert.match(html, /<[^>]*\bid="externalLogout"[^>]*\bdata-sign-out(?=[\s=>])[^>]*>/);
-    assert.ok(html.includes('src="js/auth.js"'));
+    assert.equal(destination, 'dashboard.html');
 });
 
 require('node:test').beforeEach((t) => {

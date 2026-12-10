@@ -374,7 +374,7 @@
             icon: 'calendar'
         }
     ];
-    var externalPalette = window.Arcadia?.auth?.getSessao()?.tipo_usuario === 'externo';
+
 
     var SCOPE_LABELS = {
         Notices: 'Notícias e avisos',
@@ -386,6 +386,7 @@
     };
 
     function buildCommandPalette() {
+        const session = () => window.Arcadia.auth?.getSessao?.() || {};
         var scrim = document.getElementById('ar-command-palette-scrim');
         if (scrim) return scrim;
 
@@ -411,7 +412,7 @@
             '<button type="button" class="ar-chip" aria-pressed="false" data-scope="Tasks">Tarefas</button>' +
             '<button type="button" class="ar-chip" aria-pressed="false" data-scope="Documents">Documentos</button>' +
             '<button type="button" class="ar-chip" aria-pressed="false" data-scope="Projects">Projetos</button>' +
-            '<button type="button" class="ar-chip" aria-pressed="false" data-scope="People">Pessoas</button>' +
+            (session().tipo_usuario === 'externo' ? '' : '<button type="button" class="ar-chip" aria-pressed="false" data-scope="People">Pessoas</button>') +
             '<button type="button" class="ar-chip" aria-pressed="false" data-scope="Calendar">Calendário</button>' +
             '</div>' +
             '</div>' +
@@ -447,7 +448,6 @@
         resultsEl.before(searchStatus);
         var retrySearch = document.createElement('button');retrySearch.type='button';retrySearch.className='ar-btn';retrySearch.textContent='Tentar novamente';retrySearch.hidden=true;
         resultsEl.before(retrySearch);
-        const session = () => window.Arcadia.auth?.getSessao?.() || {};
         const owner = () => JSON.stringify([session().id_usuario,session().tipo_usuario,window.Arcadia.auth?.estaLogado?.() || false]);
         scrim.loadSearch = async function () {
             const request = ++loadGeneration, originalOwner = owner();
@@ -488,7 +488,7 @@
 
         function renderResults() {
             var q = input.value.trim().toLowerCase();
-            filteredItems = window.Arcadia.globalSearch.match([...PALETTE_DATA,...contentItems],q,activeScope);
+            filteredItems = window.Arcadia.globalSearch.match([...PALETTE_DATA,...contentItems].filter(item => session().tipo_usuario !== 'externo' || item.type !== 'People'),q,activeScope);
 
             if (filteredItems.length === 0) {
                 resultsEl.innerHTML =

@@ -99,7 +99,7 @@ for (const role of ['discente', 'externo']) {
         assert.equal(JSON.parse(c.storage.get('arcadiaSessao')).logado, true);
         assert.equal(
             c.window.location.href,
-            role === 'externo' ? 'community.html' : 'dashboard.html'
+            'dashboard.html'
         );
         assert.equal(c.error.textContent, '');
     });

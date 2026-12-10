@@ -209,8 +209,22 @@
         const root = options.root || document;
         const doc = document;
         const api = options.api || A.api;
+        const external = A.auth.getSessao()?.tipo_usuario === 'externo';
+        const reminderPath = external ? '/api/external/reminders' : '/api/reminders';
+        const calendarAccount = () => {
+            const account = A.auth.getSessao() || {};
+            return external ? account.id_externo : account.id_usuario && 'campus:' + account.id_usuario;
+        };
+        const calendarSelection = (next) => A.calendarCategories?.externalSelection?.(calendarAccount(), next);
+        const personalValue = ':personal';
+        const sourceOf = (event) => event.periodo_letivo || '__avulsos__';
         const $ = (id) => root.querySelector?.('#' + id) || doc.getElementById?.(id) || null;
         const cleanups = [];
+        if (external) {
+            for (const id of ['dbClassesCard', 'dbDocsCard', 'dbReadAll', 'dbNoticeCount', 'dbClassesShortcut']) {
+                $(id)?.setAttribute('hidden', '');
+            }
+        }
         let active = true;
         const listen = (target, type, handler, opts) => {
             if (!target?.addEventListener) return;
@@ -244,7 +258,7 @@
             loaded: false
         };
         const openTasks = () => state.tasks.filter((t) => t.status !== 'concluida');
-        const isUnread = (n) => !state.readIds.has(String(n.id_aviso));
+        const isUnread = (n) => !external && !state.readIds.has(String(n.id_aviso));
 
         // ---------- Ir para uma seção: rolagem suave, folga de 88, destaque de 1,8 s ----------
         function flash(target) {
@@ -349,7 +363,7 @@
             button.disabled = true;
             try {
                 if (current) {
-                    await api.expect(api.put('/api/reminders/' + encodeURIComponent(current.id_lembrete), { ativo: false }));
+                    await api.expect(api.put(reminderPath + '/' + encodeURIComponent(current.id_lembrete), { ativo: false }));
                     current.ativo = false;
                     toast('Lembrete desativado.');
                 } else {
@@ -357,7 +371,7 @@
                     at.setSeconds(0, 0);
                     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Belem';
                     const created = await api.expect(
-                        api.post('/api/reminders', {
+                        api.post(reminderPath, {
                             titulo: item.title,
                             descricao: [item.categoryLabel, item.place].filter(Boolean).join(', ') || null,
                             tipo: 'evento',
@@ -394,8 +408,7 @@
             if (!first) {
                 box.innerHTML =
                     '<h2 class="db-now-title">Agenda livre</h2>' +
-                    '<p class="db-now-free">Nenhum evento no calendário nos próximos dias.</p>' +
-                    '<div class="db-now-actions"><a class="db-btn db-btn--ghost-blue" href="calendar.html">Abrir calendário</a></div>';
+                    '<p class="db-now-free">Nenhum evento no calendário nos próximos dias.</p>';
                 return;
             }
             const start = startOf(first);
@@ -412,13 +425,11 @@
                 // quando acrescenta algo (ex.: "começa em 40 min").
                 (repeatsWhen(first) ? '' : '<span class="db-countdown" id="dbCountdown">' + esc(countdown(first)) + '</span>') +
                 '<span>' + esc(whenText(first)) + '</span></p>' +
-                '<div class="db-now-actions">' +
                 (canRemind
-                    ? '<button type="button" class="db-btn db-btn--on-blue' + (on ? ' is-on' : '') +
-                      '" id="dbRemind" aria-pressed="' + on + '">' +
-                      (on ? ICON.check + 'Lembrete ativado' : ICON.bell + 'Lembrar 10 min antes') + '</button>'
-                    : '') +
-                '<a class="db-btn db-btn--ghost-blue" href="calendar.html">Abrir calendário</a></div>';
+                    ? '<div class="db-now-actions"><button type="button" class="db-btn db-btn--on-blue' +
+                      (on ? ' is-on' : '') + '" id="dbRemind" aria-pressed="' + on + '">' +
+                      (on ? ICON.check + 'Lembrete ativado' : ICON.bell + 'Lembrar 10 min antes') + '</button></div>'
+                    : '');
             scheduleLocalAlert();
         }
         // A contagem atualiza a cada 15 s sem redesenhar o cartão.
@@ -701,7 +712,7 @@
         }
         // Marca como lido e segue o link; a navegação progressiva do portal cuida da troca de tela.
         function readOne(id) {
-            if (state.readIds.has(String(id))) return;
+            if (external || state.readIds.has(String(id))) return;
             state.readIds.add(String(id));
             state.unread = Math.max(0, state.unread - 1);
             renderNotices();
@@ -871,7 +882,7 @@
                         .slice(0, 5)
                         .map((d) => ({ label: d.titulo, hint: DOC_STATUS[d.status] || '', run: () => go('documents.html') }))
                 ],
-                ['Áreas', PAGES.filter(([label]) => has(label)).map(([label, href]) => ({ label, hint: 'Página', run: () => go(href) }))],
+                ['Áreas', PAGES.filter(([label, href]) => has(label) && (!external || !['classes.html', 'people.html'].includes(href))).map(([label, href]) => ({ label, hint: 'Página', run: () => go(external && href === 'settings.html' ? 'community-settings.html' : href) }))],
                 ...portal
             ];
         }
@@ -961,23 +972,23 @@
             renderNow();
             renderProgress();
             renderTasks();
-            renderClasses();
+            if (!external) renderClasses();
             renderCounters();
         }
         async function load() {
             if (!A.auth.exigirLogin()) return;
             const session = A.auth.getSessao() || {};
-            if (session.tipo_usuario === 'externo') return;
-            const get = (path) => api.expect(api.get(path));
+            const selection = calendarSelection();
+            const get = (path) => path ? api.expect(api.get(path)) : Promise.resolve(null);
             const paths = [
                 '/api/tasks',
-                '/api/read-notices/unread/count',
-                '/api/read-notices',
+                external ? null : '/api/read-notices/unread/count',
+                external ? null : '/api/read-notices',
                 '/api/notices',
-                '/api/calendar',
-                '/api/documents/my',
-                '/api/classes',
-                '/api/reminders'
+                selection?.personal ? '/api/external/space/agenda' : '/api/calendar',
+                external ? null : '/api/documents/my',
+                external ? null : '/api/classes',
+                reminderPath
             ];
             const results = await Promise.allSettled(paths.map(get));
             if (!active) return;
@@ -994,7 +1005,25 @@
             state.notices = (Array.isArray(value(notices)) ? notices.value : []).filter(
                 (n) => !n.situacao || n.situacao === 'publicado'
             );
-            state.events = Array.isArray(value(events)) ? events.value : [];
+            const accessibleEvents = (Array.isArray(value(events)) ? events.value : []).filter(event =>
+                !selection?.personal || (event.visibilidade === 'pessoal' && !event.oculto)
+            );
+            const calendarPicker = $('dbCalendarSource');
+            const sources = [...new Set(accessibleEvents.map(sourceOf))];
+            const source = sources.includes(selection?.source) ? selection.source : '';
+            state.events = source ? accessibleEvents.filter(event => sourceOf(event) === source) : accessibleEvents;
+            if (calendarPicker?.replaceChildren) {
+                const options = [['', selection?.personal ? 'Todos os calendários pessoais' : 'Todos os calendários']];
+                for (const name of sources) options.push([name, name === '__avulsos__' ? 'Eventos avulsos' : name]);
+                if (external) options.push([personalValue, selection?.personal ? 'Voltar aos calendários do portal' : 'Minha agenda pessoal']);
+                calendarPicker.replaceChildren(...options.map(([value, label]) => {
+                    const option = doc.createElement('option');
+                    option.value = value;
+                    option.textContent = label;
+                    return option;
+                }));
+                calendarPicker.value = source;
+            }
             state.docs = Array.isArray(value(docs)) ? docs.value : [];
             state.subjects = (value(classes, {}) || {}).subjects || [];
             state.role = (value(classes, {}) || {}).role || session.tipo_usuario || '';
@@ -1004,7 +1033,7 @@
             renderAll();
             renderNotices();
             renderDates();
-            renderDocuments(docs.status === 'rejected');
+            if (!external) renderDocuments(docs.status === 'rejected');
             // Turmas pode não estar habilitado no banco (503): o cartão avisa, sem quebrar o resto.
             if (classes.status === 'rejected') renderClasses(true);
             const fail = (id, message, result) => {
@@ -1018,6 +1047,23 @@
         const retry = () => load().catch((e) => e?.name !== 'AbortError' && showError(e, 'Não foi possível conectar ao servidor.'));
 
         // ---------- Eventos ----------
+        const calendarButton = $('dbCalendarChoice');
+        const calendarOptions = $('dbCalendarOptions');
+        const calendarPicker = $('dbCalendarSource');
+        listen(calendarButton, 'click', () => {
+            calendarOptions.hidden = !calendarOptions.hidden;
+            calendarButton.setAttribute('aria-expanded', String(!calendarOptions.hidden));
+            if (!calendarOptions.hidden) calendarPicker.focus();
+        });
+        listen(calendarPicker, 'change', () => {
+            const current = calendarSelection();
+            const choice = calendarPicker.value;
+            calendarSelection({
+                personal: external && (choice === personalValue ? !current?.personal : !!current?.personal),
+                source: choice === personalValue ? '' : choice
+            });
+            retry();
+        });
         doc.documentElement?.classList?.add('db-v3-on');
         cleanups.push(() => {
             doc.documentElement?.classList?.remove('db-v3-on');

@@ -195,39 +195,13 @@
           </div>
         </section>
         <div class="ar-community-content ar-community-dashboard">
-          <section
-            id="accountSettings"
-            class="ar-community-card ar-profile-summary"
-            aria-labelledby="profileTitle"
-            aria-busy="true"
-          >
+          <section class="ar-community-card" aria-labelledby="communityTasksTitle">
             <div class="ar-community-card-heading">
-              <h2 id="profileTitle">Seus dados</h2>
-              <span class="ar-tag">Comunidade externa</span>
+              <h2 id="communityTasksTitle">A fazer</h2>
+              <a class="ar-link" href="tasks.html">Ver tarefas</a>
             </div>
-            <p id="externalStatus" class="ar-community-status" role="status" aria-live="polite">
-              Carregando seus dados…
-            </p>
-            <dl class="ar-profile-data">
-              <div>
-                <dt>Nome</dt>
-                <dd id="externalName">
-                  <span class="ar-community-skeleton" aria-hidden="true"></span>
-                </dd>
-              </div>
-              <div>
-                <dt>E-mail de acesso</dt>
-                <dd id="externalEmail">
-                  <span class="ar-community-skeleton" aria-hidden="true"></span>
-                </dd>
-              </div>
-              <div>
-                <dt>Organização</dt>
-                <dd id="externalOrganization">
-                  <span class="ar-community-skeleton" aria-hidden="true"></span>
-                </dd>
-              </div>
-            </dl>
+            <p id="externalTasksStatus" role="status">Carregando tarefas…</p>
+            <ul class="ar-community-task-list" id="externalTasks"></ul>
           </section>
           <section class="ar-community-card" aria-labelledby="communityAccessTitle">
             <h2 id="communityAccessTitle">Seu espaço no Arcádia</h2>
@@ -235,8 +209,9 @@
             <div class="ar-community-access-links">
               <a href="tasks.html">Minhas tarefas<span>Atividades e lembretes pessoais</span></a
               ><a href="notices.html"
-                >Avisos e notícias<span>Publicações destinadas ao seu público</span></a
+                >Notícias e avisos<span>Publicações destinadas ao seu público</span></a
               ><a href="calendar.html">Calendário<span>Datas e calendários compartilhados</span></a
+              ><a href="documents.html">Documentos<span>Materiais disponíveis para você</span></a
               ><a href="projects.html"
                 >Projetos<span>Projetos públicos e oportunidades disponíveis</span></a
               >

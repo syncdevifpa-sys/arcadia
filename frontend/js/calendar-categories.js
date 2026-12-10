@@ -69,7 +69,17 @@
     const options = Object.fromEntries(
         Object.entries(groups).map(([key, value]) => [key, value.label])
     );
-    const api = { groups, aliases, canonical, options };
+    function externalSelection(account, next) {
+        if (!account) return null;
+        const key = 'arcadia-external-calendar:' + account;
+        try {
+            if (next) localStorage.setItem(key, JSON.stringify(next));
+            return JSON.parse(localStorage.getItem(key) || 'null');
+        } catch {
+            return null;
+        }
+    }
+    const api = { groups, aliases, canonical, options, externalSelection };
     if (typeof module === 'object' && module.exports) module.exports = api;
     else (root.Arcadia = root.Arcadia || {}).calendarCategories = api;
 })(typeof window === 'undefined' ? {} : window);

@@ -254,6 +254,18 @@
               <div class="db-skeleton db-skeleton--light" style="width: 80%; height: 28px"></div>
               <div class="db-skeleton db-skeleton--light" style="width: 50%"></div>
             </div>
+            <div class="db-calendar-choice">
+              <a class="db-btn db-btn--ghost-blue" href="calendar.html">Abrir calendário</a>
+              <button type="button" id="dbCalendarChoice" class="ar-iconbtn" aria-label="Escolher calendário"
+                title="Escolher calendário" aria-expanded="false" aria-controls="dbCalendarOptions">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.8" aria-hidden="true"><path d="M3 6h18v15H3zM7 3v6m10-6v6M3 11h18M8 16h8"/></svg>
+              </button>
+              <label id="dbCalendarOptions" hidden>
+                Calendário do painel
+                <select id="dbCalendarSource"></select>
+              </label>
+            </div>
           </section>
         </div>
 
@@ -371,7 +383,7 @@
             ></span>
             Tarefas
           </a>
-          <a href="#dbClassesCard" data-jump="dbClassesCard">
+          <a id="dbClassesShortcut" href="#dbClassesCard" data-jump="dbClassesCard">
             <span class="db-bottom-icon"
               ><svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />

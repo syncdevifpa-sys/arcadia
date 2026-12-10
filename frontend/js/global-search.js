@@ -25,7 +25,7 @@
   });
  }
  async function load(api,authenticated,external){
-  const sources=authenticated?[['Notices','/api/notices'],['Projects','/api/projects'],['People','/api/users'],['Calendar','/api/calendar'],['Tasks','/api/tasks'],['Documents','/api/document-library/public'],...(!external?[['Documents','/api/document-library'],['Projects','/api/projects/my']]:[])]:[['Public','/api/public'],['Documents','/api/document-library/public']];
+  const sources=authenticated?[['Notices','/api/notices'],['Projects','/api/projects'],...(!external?[['People','/api/users']]:[]),['Calendar','/api/calendar'],['Tasks','/api/tasks'],['Documents','/api/document-library/public'],...(!external?[['Documents','/api/document-library'],['Projects','/api/projects/my']]:[])]:[['Public','/api/public'],['Documents','/api/document-library/public']];
   const responses=await Promise.allSettled(sources.map(([,path])=>api.expect(api.get(path))));
   const items=[],failed=[];
   responses.forEach((r,i)=>{const type=sources[i][0];if(r.status==='rejected'){failed.push(type);return;}if(type==='Public')items.push(...mapRows('Notices',r.value.notices),...mapRows('Projects',r.value.projects));else items.push(...mapRows(type,type==='Documents'&&!Array.isArray(r.value)?[...(r.value.items||[]),...(r.value.saved||[])]:r.value));});
