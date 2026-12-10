@@ -408,8 +408,7 @@
             if (!first) {
                 box.innerHTML =
                     '<h2 class="db-now-title">Agenda livre</h2>' +
-                    '<p class="db-now-free">Nenhum evento no calendário nos próximos dias.</p>' +
-                    '<div class="db-now-actions"><a class="db-btn db-btn--ghost-blue" href="calendar.html">Abrir calendário</a></div>';
+                    '<p class="db-now-free">Nenhum evento no calendário nos próximos dias.</p>';
                 return;
             }
             const start = startOf(first);
@@ -426,13 +425,11 @@
                 // quando acrescenta algo (ex.: "começa em 40 min").
                 (repeatsWhen(first) ? '' : '<span class="db-countdown" id="dbCountdown">' + esc(countdown(first)) + '</span>') +
                 '<span>' + esc(whenText(first)) + '</span></p>' +
-                '<div class="db-now-actions">' +
                 (canRemind
-                    ? '<button type="button" class="db-btn db-btn--on-blue' + (on ? ' is-on' : '') +
-                      '" id="dbRemind" aria-pressed="' + on + '">' +
-                      (on ? ICON.check + 'Lembrete ativado' : ICON.bell + 'Lembrar 10 min antes') + '</button>'
-                    : '') +
-                '<a class="db-btn db-btn--ghost-blue" href="calendar.html">Abrir calendário</a></div>';
+                    ? '<div class="db-now-actions"><button type="button" class="db-btn db-btn--on-blue' +
+                      (on ? ' is-on' : '') + '" id="dbRemind" aria-pressed="' + on + '">' +
+                      (on ? ICON.check + 'Lembrete ativado' : ICON.bell + 'Lembrar 10 min antes') + '</button></div>'
+                    : '');
             scheduleLocalAlert();
         }
         // A contagem atualiza a cada 15 s sem redesenhar o cartão.

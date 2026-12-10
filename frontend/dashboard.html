@@ -250,7 +250,12 @@
 
           <section class="db-card db-now db-span-1" id="dbNowCard" aria-labelledby="dbNowLabel">
             <p class="db-label" id="dbNowLabel">Próximo compromisso</p>
+            <div id="dbNow" aria-live="polite">
+              <div class="db-skeleton db-skeleton--light" style="width: 80%; height: 28px"></div>
+              <div class="db-skeleton db-skeleton--light" style="width: 50%"></div>
+            </div>
             <div class="db-calendar-choice">
+              <a class="db-btn db-btn--ghost-blue" href="calendar.html">Abrir calendário</a>
               <button type="button" id="dbCalendarChoice" class="ar-iconbtn" aria-label="Escolher calendário"
                 title="Escolher calendário" aria-expanded="false" aria-controls="dbCalendarOptions">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -260,10 +265,6 @@
                 Calendário do painel
                 <select id="dbCalendarSource"></select>
               </label>
-            </div>
-            <div id="dbNow" aria-live="polite">
-              <div class="db-skeleton db-skeleton--light" style="width: 80%; height: 28px"></div>
-              <div class="db-skeleton db-skeleton--light" style="width: 50%"></div>
             </div>
           </section>
         </div>

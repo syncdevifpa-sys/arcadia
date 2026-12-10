@@ -1447,16 +1447,16 @@ a.db-task-title:hover {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-block: 4px 10px;
 }
 .db-calendar-choice > button {
   color: inherit;
-  border-color: currentColor;
+  border-color: transparent;
 }
 .db-calendar-choice > label {
   display: grid;
   gap: 4px;
   min-width: 0;
+  flex-basis: 100%;
 }
 .db-calendar-choice select {
   max-width: 100%;
